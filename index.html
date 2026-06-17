@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FULBARI — Hand-Tied Flower Studio, Dhaka</title>
+<meta name="description" content="Fresh-cut bouquets, hand-tied to order. Shop ready-made arrangements or compose your own, delivered across Dhaka.">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* ============================================================
+   FULBARI — DESIGN TOKENS
+   A botanist's field-journal aesthetic: pressed-paper backgrounds,
+   deep moss ink, a single berry accent, and a gold for ledger marks.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Serif+Bengali:wght@600;700&display=swap');
+
+:root{
+  --paper:#EFEAD9;
+  --paper-deep:#E2DBC2;
+  --ink:#20281C;
+  --moss:#45573B;
+  --moss-deep:#2F3D26;
+  --berry:#8E3B49;
+  --berry-deep:#6E2C39;
+  --gold:#B79456;
+  --blush:#E7CBB8;
+  --line: rgba(32,40,28,0.16);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; scroll-padding-top:84px;}
+html,body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Work Sans',sans-serif;
+  width:100%; max-width:100vw; overflow-x:hidden; margin:0; padding:0;
+}
+img{ -webkit-user-drag:none; }
+::selection{ background:var(--blush); color:var(--ink); }
+
+.font-display{ font-family:'Fraunces', serif; }
+.font-mono{ font-family:'Space Mono', monospace; }
+.font-bn{ font-family:'Noto Serif Bengali', serif; }
+
+h1,h2,h3{ line-height:0.98; letter-spacing:-0.01em; }
+
+a, button{ cursor:pointer; }
+:focus-visible{ outline:2px solid var(--berry); outline-offset:3px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+/* --- BACKDROP TEXTURE (botanical graph paper, not a hard grid) --- */
+.bg-field{
+  position:fixed; inset:0; z-index:-2; background:var(--paper);
+  background-image: radial-gradient(circle, rgba(32,40,28,0.14) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+}
+
+.bn-bg{
+  position:absolute; font-family:'Noto Serif Bengali', serif; color:var(--moss);
+  opacity:0.07; font-weight:700; z-index:0; pointer-events:none; user-select:none;
+  will-change:transform;
+}
+
+/* --- BUTTONS --- */
+.btn{
+  font-family:'Space Mono', monospace; text-transform:uppercase; font-size:0.78rem;
+  letter-spacing:0.08em; font-weight:700; padding:0.95rem 1.8rem; border-radius:3px;
+  display:inline-flex; align-items:center; gap:0.5rem; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+  border:1.5px solid var(--ink);
+}
+.btn-primary{ background:var(--berry); border-color:var(--berry); color:var(--paper); }
+.btn-primary:hover{ background:var(--berry-deep); transform:translateY(-2px); box-shadow:0 10px 22px -8px rgba(110,44,57,0.55); }
+.btn-outline{ background:transparent; color:var(--ink); }
+.btn-outline:hover{ background:var(--ink); color:var(--paper); transform:translateY(-2px); }
+.btn-sm{ padding:0.6rem 1.1rem; font-size:0.68rem; }
+.btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+/* --- DIVIDER (hand-drawn wave) --- */
+.wave-divider{ width:100%; display:block; }
+.wave-divider path{ stroke:var(--line); stroke-width:2; fill:none; }
+
+/* --- MARQUEE --- */
+.ticker-wrap{ overflow:hidden; background:var(--moss); border-top:1.5px solid var(--ink); border-bottom:1.5px solid var(--ink); }
+.ticker-track{ display:inline-flex; white-space:nowrap; animation: tickerScroll 26s linear infinite; }
+.ticker-track span{ font-family:'Space Mono',monospace; color:var(--paper); font-size:0.85rem; font-weight:700; letter-spacing:0.08em; padding:0.85rem 1.4rem; }
+@keyframes tickerScroll{ 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+
+/* --- SCROLL REVEAL --- */
+.reveal{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+.reveal.in-view{ opacity:1; transform:none; }
+
+/* --- ANATOMY ROWS --- */
+.anatomy-row{ display:grid; grid-template-columns:auto auto 1fr; gap:1.25rem; align-items:flex-start; padding:1.6rem 0; border-bottom:1px solid var(--line); }
+.anatomy-row:last-child{ border-bottom:none; }
+.anatomy-num{ font-family:'Space Mono',monospace; font-size:0.95rem; color:var(--gold); font-weight:700; padding-top:0.15rem; }
+.anatomy-motif{ width:46px; height:46px; border-radius:50%; flex-shrink:0; border:1.5px solid var(--ink); }
+.motif-green{ background:radial-gradient(circle at 35% 30%, #7c8f63, var(--moss) 70%); }
+.motif-filler{ background:var(--paper); background-image:radial-gradient(circle, var(--ink) 1.6px, transparent 1.8px); background-size:9px 9px; background-position:6px 6px; }
+.motif-focal{ background:radial-gradient(circle at 35% 30%, #c5798a, var(--berry) 75%); }
+.motif-wrap{ background:linear-gradient(135deg, #cdbb8e, #a8895a); }
+.motif-ribbon{ background:linear-gradient(135deg, var(--gold), #8c6f3c); }
+.motif-extra{ background:repeating-linear-gradient(45deg, var(--blush), var(--blush) 4px, var(--paper) 4px, var(--paper) 8px); }
+
+/* --- COLLECTION CARDS --- */
+.collection-card{ position:relative; overflow:hidden; border:1.5px solid var(--ink); border-radius:4px; aspect-ratio:3/4; }
+.collection-card img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+.collection-card:hover img{ transform:scale(1.06); }
+.collection-overlay{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(32,40,28,0.05) 30%, rgba(32,40,28,0.78) 100%); display:flex; flex-direction:column; justify-content:flex-end; padding:1.25rem; }
+.tag-chip{ font-family:'Space Mono',monospace; font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; padding:0.3rem 0.6rem; border-radius:2px; display:inline-block; }
+
+/* --- SPECIMEN (PRODUCT) CARDS --- */
+.specimen-card{ background:var(--paper); border:1.5px solid var(--ink); border-radius:4px; overflow:hidden; transition:transform .25s ease, box-shadow .25s ease; }
+.specimen-card:hover{ transform:translateY(-5px); box-shadow:0 18px 34px -16px rgba(32,40,28,0.35); }
+.specimen-img-wrap{ position:relative; aspect-ratio:4/5; overflow:hidden; border-bottom:1.5px solid var(--ink); background:var(--paper-deep); }
+.specimen-img-wrap img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+.specimen-card:hover .specimen-img-wrap img{ transform:scale(1.05); }
+.washi{ position:absolute; width:34px; height:14px; opacity:0.85; z-index:5; }
+.index-tag{ position:absolute; top:0.6rem; left:0.6rem; background:var(--paper); border:1px solid var(--ink); font-family:'Space Mono',monospace; font-size:0.62rem; padding:0.2rem 0.45rem; transform:rotate(-3deg); z-index:6; border-radius:2px; }
+.badge-tag{ position:absolute; top:0.6rem; right:0.6rem; background:var(--berry); color:var(--paper); font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.08em; padding:0.25rem 0.5rem; z-index:6; border-radius:2px; }
+
+/* --- FILTER PILLS --- */
+.filter-pill{ font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.06em; padding:0.55rem 1.1rem; border:1.5px solid var(--ink); border-radius:999px; background:transparent; white-space:nowrap; transition:all .2s; }
+.filter-pill.active{ background:var(--ink); color:var(--paper); }
+.filter-pill:hover:not(.active){ background:var(--line); }
+
+/* --- MODAL --- */
+.modal-overlay{ position:fixed; inset:0; background:rgba(32,40,28,0.55); backdrop-filter:blur(6px); z-index:1000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s; padding:1rem; }
+.modal-overlay.open{ opacity:1; pointer-events:all; }
+.modal-box{ background:var(--paper); border:1.5px solid var(--ink); border-radius:6px; box-shadow:0 30px 60px -20px rgba(0,0,0,0.4); }
+
+/* --- SIZE TABLE --- */
+.size-row{ cursor:pointer; transition:background .15s; }
+.size-row:hover{ background:var(--blush); }
+.size-row.selected{ background:var(--berry); color:var(--paper); font-weight:700; }
+
+/* --- BUILDER CHIPS --- */
+.chip{ position:relative; border:1.5px solid var(--ink); border-radius:6px; overflow:hidden; background:var(--paper); transition:transform .15s, box-shadow .15s; text-align:left; cursor:pointer; }
+.chip:hover{ transform:translateY(-3px); box-shadow:0 12px 22px -12px rgba(32,40,28,0.35); }
+.chip img{ width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+.chip-label{ font-family:'Space Mono',monospace; font-size:0.68rem; padding:0.5rem 0.5rem; line-height:1.2; }
+.chip.selected{ border-color:var(--berry); box-shadow:0 0 0 2px var(--berry) inset; }
+.chip.selected .chip-check{ display:flex; }
+.chip-check{ display:none; position:absolute; top:0.35rem; right:0.35rem; width:20px; height:20px; border-radius:50%; background:var(--berry); color:var(--paper); align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; z-index:3; }
+.qty-stepper{ display:flex; align-items:center; justify-content:space-between; gap:0.4rem; padding:0.35rem 0.5rem; border-top:1px solid var(--line); }
+.qty-btn{ width:22px; height:22px; border:1px solid var(--ink); border-radius:50%; font-family:'Space Mono',monospace; font-weight:700; display:flex; align-items:center; justify-content:center; background:var(--paper); line-height:1; }
+
+/* --- ORDER TICKET --- */
+.ticket{ background:var(--paper-deep); border:1.5px dashed var(--ink); border-radius:6px; padding:1.5rem; font-family:'Space Mono',monospace; font-size:0.78rem; }
+.ticket-line{ display:flex; justify-content:space-between; gap:0.5rem; padding:0.35rem 0; border-bottom:1px dotted var(--line); }
+.ticket-empty{ opacity:0.55; font-style:italic; }
+
+/* --- CART DRAWER --- */
+.cart-drawer{ position:fixed; top:0; right:0; height:100%; width:100%; max-width:480px; background:var(--paper); border-left:1.5px solid var(--ink); z-index:1001; transform:translateX(100%); transition:transform .35s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; box-shadow:-16px 0 30px rgba(0,0,0,0.25); }
+.cart-drawer.open{ transform:translateX(0); }
+.cart-items{ flex-grow:1; overflow-y:auto; padding:1.25rem; }
+
+/* --- INPUTS --- */
+.field{ width:100%; background:var(--paper); border:1.5px solid var(--ink); padding:0.85rem 1rem; font-family:'Work Sans',sans-serif; font-size:0.9rem; border-radius:3px; outline:none; margin-bottom:0.85rem; }
+.field:focus{ box-shadow:0 0 0 3px var(--blush); }
+
+/* --- TOAST --- */
+.toast{ position:fixed; bottom:1.75rem; left:50%; transform:translateX(-50%) translateY(140%); background:var(--ink); color:var(--paper); border:1.5px solid var(--gold); padding:0.9rem 1.5rem; border-radius:5px; z-index:2000; transition:transform .35s ease; font-family:'Space Mono',monospace; font-size:0.8rem; box-shadow:0 14px 30px rgba(0,0,0,0.3); }
+.toast.show{ transform:translateX(-50%) translateY(0); }
+
+/* mobile nav */
+.mobile-menu{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
+.mobile-menu.open{ max-height:260px; }
+</style>
+</head>
+<body>
+
+<div class="bg-field"></div>
+
+<!-- ===================== NAV ===================== -->
+<nav class="fixed w-full z-50 bg-[var(--paper)]/95 border-b-[1.5px] border-[var(--ink)] top-0 left-0 backdrop-blur-sm">
+  <div class="flex justify-between items-center px-5 md:px-10 py-4">
+    <a href="#top" class="font-display font-bold text-2xl tracking-tight">FULBARI<span class="text-[var(--berry)]">.</span></a>
+    <div class="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-[0.12em]">
+      <a href="#anatomy" class="hover:text-[var(--berry)] transition-colors">Anatomy</a>
+      <a href="#catalog" class="hover:text-[var(--berry)] transition-colors">Shop</a>
+      <a href="#compose" class="hover:text-[var(--berry)] transition-colors">Compose Your Own</a>
+      <a href="#footer" class="hover:text-[var(--berry)] transition-colors">Contact</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="toggleCart()" class="font-mono text-xs font-bold border-[1.5px] border-[var(--ink)] px-3 py-2 rounded hover:bg-[var(--ink)] hover:text-[var(--paper)] transition-colors" id="cart-btn-top">BASKET (0)</button>
+      <button class="md:hidden border-[1.5px] border-[var(--ink)] w-9 h-9 rounded flex items-center justify-center" onclick="toggleMobileMenu()" aria-label="Menu">
+        <span class="font-mono text-sm">≡</span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu md:hidden border-t border-[var(--line)]" id="mobile-menu">
+    <div class="flex flex-col font-mono text-xs uppercase tracking-[0.12em] px-5 py-3 gap-3">
+      <a href="#anatomy" onclick="toggleMobileMenu()">Anatomy</a>
+      <a href="#catalog" onclick="toggleMobileMenu()">Shop</a>
+      <a href="#compose" onclick="toggleMobileMenu()">Compose Your Own</a>
+      <a href="#footer" onclick="toggleMobileMenu()">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header id="top" class="relative min-h-[92vh] flex flex-col justify-center items-center pt-24 px-5 overflow-hidden">
+  <div class="bn-bg text-[9rem] md:text-[18rem] top-[2%] left-[-3rem] parallax" data-speed="0.12">ফুল</div>
+  <div class="bn-bg text-[7rem] md:text-[14rem] bottom-[4%] right-[-2rem] parallax" data-speed="-0.1">বাড়ি</div>
+
+  <div class="relative z-10 text-center max-w-3xl reveal">
+    <p class="font-mono text-xs md:text-sm tracking-[0.35em] uppercase mb-5">Est. 2026 // Dhaka Floral Studio</p>
+    <h1 class="font-display font-light text-[14vw] md:text-[6.5rem] mb-5">
+      Grown to be<br><em class="italic font-medium">given.</em>
+    </h1>
+    <p class="max-w-md mx-auto text-base md:text-lg opacity-80 mb-9">Fresh-cut bouquets hand-tied to order — choose a ready-made arrangement, or compose your own from stem to ribbon.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#catalog" class="btn btn-primary">Shop the Collection ↓</a>
+      <a href="#compose" class="btn btn-outline">Compose Your Own →</a>
+    </div>
+  </div>
+
+  <a href="#anatomy" class="absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-[0.65rem] uppercase tracking-[0.2em] opacity-60 flex flex-col items-center gap-2 hover:opacity-100 transition-opacity">
+    <span>Scroll</span>
+    <span class="animate-bounce">↓</span>
+  </a>
+</header>
+
+<!-- Ticker -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span>✦ FRESH CUTS DAILY</span><span>✦ SAME-DAY DELIVERY IN DHAKA</span><span>✦ HAND-TIED BY OUR FLORISTS</span><span>✦ COMPOSE YOUR OWN BOUQUET</span>
+    <span>✦ FRESH CUTS DAILY</span><span>✦ SAME-DAY DELIVERY IN DHAKA</span><span>✦ HAND-TIED BY OUR FLORISTS</span><span>✦ COMPOSE YOUR OWN BOUQUET</span>
+  </div>
+</div>
+
+<!-- ===================== ANATOMY ===================== -->
+<section id="anatomy" class="py-20 md:py-28 px-5 md:px-10">
+  <div class="max-w-4xl mx-auto">
+    <div class="reveal mb-12">
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-[var(--gold)] mb-3">Field Notes No. 01</p>
+      <h2 class="font-display text-4xl md:text-6xl font-medium mb-4">Anatomy of a Bouquet</h2>
+      <p class="max-w-xl opacity-80">Every arrangement we make is built the same way, bottom to top. These five layers are also exactly what you'll choose between in <a href="#compose" class="underline hover:text-[var(--berry)]">Compose Your Own</a> below.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="anatomy-row">
+        <span class="anatomy-num">01</span>
+        <span class="anatomy-motif motif-green"></span>
+        <div><h3 class="font-display text-xl font-semibold mb-1">Greenery Base</h3><p class="text-sm opacity-75">Eucalyptus, fern, or ruscus — the structural foundation everything else sits in.</p></div>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-num">02</span>
+        <span class="anatomy-motif motif-filler"></span>
+        <div><h3 class="font-display text-xl font-semibold mb-1">Filler Flowers</h3><p class="text-sm opacity-75">Baby's breath, waxflower, or statice — small blooms that fill gaps and add airy texture.</p></div>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-num">03</span>
+        <span class="anatomy-motif motif-focal"></span>
+        <div><h3 class="font-display text-xl font-semibold mb-1">Focal Flowers</h3><p class="text-sm opacity-75">Roses, peonies, lilies, sunflowers — the star blooms that draw the eye first.</p></div>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-num">04</span>
+        <span class="anatomy-motif motif-wrap"></span>
+        <div><h3 class="font-display text-xl font-semibold mb-1">The Wrap</h3><p class="text-sm opacity-75">Kraft paper, cellophane, fabric, or a box — gives the bouquet its final silhouette.</p></div>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-num">05</span>
+        <span class="anatomy-motif motif-ribbon"></span>
+        <div><h3 class="font-display text-xl font-semibold mb-1">Ribbon Tie</h3><p class="text-sm opacity-75">A satin bow, jute knot, or velvet ribbon — secures the stems and finishes the look.</p></div>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-num">+</span>
+        <span class="anatomy-motif motif-extra"></span>
+        <div><h3 class="font-display text-xl font-semibold mb-1">Extras <span class="font-mono text-xs opacity-50 font-normal">(optional)</span></h3><p class="text-sm opacity-75">A card, a keepsake vase, chocolates, or a teddy bear — small additions for a bigger moment.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg class="wave-divider" viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15 Q 150 0, 300 15 T 600 15 T 900 15 T 1200 15"></path></svg>
+
+<!-- ===================== COLLECTIONS ===================== -->
+<section class="py-20 md:py-24 px-5 md:px-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10 text-center">
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-[var(--gold)] mb-3">Field Notes No. 02</p>
+      <h2 class="font-display text-4xl md:text-6xl font-medium">Curated Collections</h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 reveal">
+      <div class="collection-card group" onclick="goToCollection('romance')">
+        <img src="https://picsum.photos/seed/fulbari-col-romance/500/650" alt="Romance collection">
+        <div class="collection-overlay">
+          <span class="tag-chip bg-[var(--berry)] text-[var(--paper)] mb-2 w-fit">Romance</span>
+          <p class="font-bn text-white text-2xl">প্রেম</p>
+        </div>
+      </div>
+      <div class="collection-card group" onclick="goToCollection('pastel')">
+        <img src="https://picsum.photos/seed/fulbari-col-pastel/500/650" alt="Pastel Hush collection">
+        <div class="collection-overlay">
+          <span class="tag-chip bg-[var(--blush)] text-[var(--ink)] mb-2 w-fit">Pastel Hush</span>
+          <p class="font-bn text-white text-2xl">কোমল</p>
+        </div>
+      </div>
+      <div class="collection-card group" onclick="goToCollection('wild')">
+        <img src="https://picsum.photos/seed/fulbari-col-wild/500/650" alt="Wild Meadow collection">
+        <div class="collection-overlay">
+          <span class="tag-chip bg-[var(--moss)] text-[var(--paper)] mb-2 w-fit">Wild Meadow</span>
+          <p class="font-bn text-white text-2xl">বনফুল</p>
+        </div>
+      </div>
+      <div class="collection-card group" onclick="goToCollection('sympathy')">
+        <img src="https://picsum.photos/seed/fulbari-col-sympathy/500/650" alt="Sympathy and Solace collection">
+        <div class="collection-overlay">
+          <span class="tag-chip bg-[var(--gold)] text-[var(--ink)] mb-2 w-fit">Sympathy</span>
+          <p class="font-bn text-white text-2xl">সমবেদনা</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CATALOG ===================== -->
+<section id="catalog" class="py-20 md:py-24 px-5 md:px-10">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-8 border-b-[1.5px] border-[var(--ink)] pb-4 reveal">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.25em] text-[var(--gold)] mb-2">Field Notes No. 03</p>
+        <h2 class="font-display text-4xl md:text-6xl font-medium">The Collection</h2>
+      </div>
+      <span class="font-mono text-sm mt-3 md:mt-0">Ready-made, delivered fresh</span>
+    </div>
+
+    <div class="flex gap-3 mb-10 overflow-x-auto pb-2 reveal" id="filter-row">
+      <button class="filter-pill active" onclick="filterCatalog('all', this)">ALL</button>
+      <button class="filter-pill" onclick="filterCatalog('romance', this)">ROMANCE</button>
+      <button class="filter-pill" onclick="filterCatalog('pastel', this)">PASTEL</button>
+      <button class="filter-pill" onclick="filterCatalog('wild', this)">WILD</button>
+      <button class="filter-pill" onclick="filterCatalog('sympathy', this)">SYMPATHY</button>
+    </div>
+
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8 reveal"></div>
+  </div>
+</section>
+
+<svg class="wave-divider" viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15 Q 150 30, 300 15 T 600 15 T 900 15 T 1200 15"></path></svg>
+
+<!-- ===================== COMPOSE YOUR OWN ===================== -->
+<section id="compose" class="py-20 md:py-24 px-5 md:px-10 bg-[var(--paper-deep)]/40">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-10">
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-[var(--gold)] mb-3">Field Notes No. 04</p>
+      <h2 class="font-display text-4xl md:text-6xl font-medium mb-4">Compose Your Own</h2>
+      <p class="max-w-xl opacity-80">Pick a part from each step below. We'll hand-tie it and confirm the final price with you over WhatsApp before anything is delivered.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-10 items-start">
+      <!-- Builder steps -->
+      <div class="md:col-span-2 flex flex-col gap-12">
+
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="font-mono text-sm text-[var(--gold)] font-bold">01</span>
+            <h3 class="font-display text-2xl font-semibold">Greenery Base</h3>
+            <span class="font-mono text-[0.6rem] opacity-50 uppercase">pick any</span>
+          </div>
+          <div id="group-greenery" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="font-mono text-sm text-[var(--gold)] font-bold">02</span>
+            <h3 class="font-display text-2xl font-semibold">Filler Flowers</h3>
+            <span class="font-mono text-[0.6rem] opacity-50 uppercase">pick any</span>
+          </div>
+          <div id="group-filler" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="font-mono text-sm text-[var(--gold)] font-bold">03</span>
+            <h3 class="font-display text-2xl font-semibold">Focal Flowers</h3>
+            <span class="font-mono text-[0.6rem] opacity-50 uppercase">pick any, set stem count</span>
+          </div>
+          <div id="group-focal" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="font-mono text-sm text-[var(--gold)] font-bold">04</span>
+            <h3 class="font-display text-2xl font-semibold">The Wrap</h3>
+            <span class="font-mono text-[0.6rem] opacity-50 uppercase">pick one</span>
+          </div>
+          <div id="group-wrapping" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="font-mono text-sm text-[var(--gold)] font-bold">05</span>
+            <h3 class="font-display text-2xl font-semibold">Ribbon Tie</h3>
+            <span class="font-mono text-[0.6rem] opacity-50 uppercase">pick one</span>
+          </div>
+          <div id="group-ribbon" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="font-mono text-sm text-[var(--gold)] font-bold">+</span>
+            <h3 class="font-display text-2xl font-semibold">Extras</h3>
+            <span class="font-mono text-[0.6rem] opacity-50 uppercase">optional, pick any</span>
+          </div>
+          <div id="group-addons" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Order ticket -->
+      <div class="md:sticky md:top-24 reveal">
+        <div class="ticket">
+          <p class="font-display text-lg font-semibold mb-1 not-italic" style="font-family:'Fraunces',serif;">Order Ticket</p>
+          <p class="opacity-60 text-[0.7rem] mb-3">FULBARI // CUSTOM COMPOSE</p>
+          <div id="ticket-lines" class="mb-3">
+            <p class="ticket-empty">Nothing selected yet — start with greenery or a focal bloom.</p>
+          </div>
+          <div class="border-t-2 border-dashed border-[var(--ink)] pt-3 mb-4">
+            <p class="text-[0.7rem] opacity-75">PRICE: <span class="text-[var(--berry)] font-bold">Confirmed by florist</span></p>
+            <p class="text-[0.65rem] opacity-50 mt-1">No price is calculated automatically — we'll message you a quote on WhatsApp after checkout.</p>
+          </div>
+          <button class="btn btn-primary w-full justify-center" onclick="addCustomToCart()">Add Custom Bouquet to Basket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer id="footer" class="bg-[var(--ink)] text-[var(--paper)] py-16 md:py-24 px-5 md:px-10 relative overflow-hidden">
+  <div class="max-w-3xl mx-auto text-center relative z-10 reveal">
+    <h2 class="font-display text-3xl md:text-5xl font-medium mb-4">For fresh drops & seasonal blooms</h2>
+    <p class="opacity-70 mb-8">Subscribe and we'll let you know when new arrangements land.</p>
+    <form class="flex flex-col sm:flex-row gap-0 border-[1.5px] border-[var(--paper)] max-w-md mx-auto rounded overflow-hidden" onsubmit="event.preventDefault(); showToast('Subscribed — welcome to the garden.');">
+      <input type="email" required placeholder="Enter your email" class="flex-1 bg-transparent px-4 py-3.5 outline-none placeholder-[var(--paper)]/50 font-mono text-sm">
+      <button class="bg-[var(--berry)] px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.1em] hover:bg-[var(--berry-deep)] transition-colors">Subscribe</button>
+    </form>
+
+    <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm text-left border-t border-[var(--paper)]/20 pt-10">
+      <div>
+        <h4 class="font-mono text-xs uppercase tracking-[0.15em] mb-3 opacity-60">Studio</h4>
+        <p class="opacity-80">Dhaka, Bangladesh</p>
+        <p class="opacity-80">Open daily, 10am – 8pm</p>
+      </div>
+      <div>
+        <h4 class="font-mono text-xs uppercase tracking-[0.15em] mb-3 opacity-60">Contact</h4>
+        <p class="opacity-80">hello@fulbari.com</p>
+        <p class="opacity-80">+880 1700-000000</p>
+      </div>
+      <div>
+        <h4 class="font-mono text-xs uppercase tracking-[0.15em] mb-3 opacity-60">Delivery</h4>
+        <p class="opacity-80">Same-day within Dhaka</p>
+        <p class="opacity-80">1–2 days outside Dhaka</p>
+      </div>
+      <div>
+        <h4 class="font-mono text-xs uppercase tracking-[0.15em] mb-3 opacity-60">Socials</h4>
+        <p class="opacity-80"><a href="#" class="hover:underline">Instagram</a></p>
+        <p class="opacity-80"><a href="#" class="hover:underline">Facebook</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="absolute -bottom-10 -right-6 text-[18vw] font-display font-bold opacity-[0.06] select-none pointer-events-none">FULBARI</div>
+</footer>
+
+<!-- ===================== PRODUCT MODAL ===================== -->
+<div id="product-modal" class="modal-overlay">
+  <div class="modal-box w-11/12 max-w-lg max-h-[92vh] overflow-y-auto p-5 md:p-7">
+    <div class="flex justify-between items-start mb-4 border-b border-[var(--line)] pb-3">
+      <div>
+        <h3 class="font-display text-2xl font-semibold leading-tight" id="modal-title">Item name</h3>
+        <p class="font-mono text-sm mt-1" id="modal-price-display">৳ 0</p>
+      </div>
+      <button onclick="closeProductModal()" class="text-2xl leading-none hover:text-[var(--berry)]">&times;</button>
+    </div>
+
+    <div class="relative w-full aspect-square mb-5 border border-[var(--ink)] rounded overflow-hidden bg-white">
+      <img id="modal-carousel-img" src="" class="w-full h-full object-cover" alt="Product image">
+      <button id="carousel-prev" onclick="prevImage(event)" class="absolute left-2 top-1/2 -translate-y-1/2 bg-[var(--paper)] border border-[var(--ink)] w-9 h-9 rounded-full hover:bg-[var(--berry)] hover:text-[var(--paper)] transition-colors">‹</button>
+      <button id="carousel-next" onclick="nextImage(event)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-[var(--paper)] border border-[var(--ink)] w-9 h-9 rounded-full hover:bg-[var(--berry)] hover:text-[var(--paper)] transition-colors">›</button>
+      <div id="carousel-dots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
+    </div>
+
+    <p class="text-sm opacity-80 leading-relaxed mb-5" id="modal-desc"></p>
+
+    <p class="font-mono text-xs uppercase tracking-[0.12em] mb-2 opacity-70">Choose your size</p>
+    <div class="border border-[var(--ink)] rounded overflow-hidden mb-2 bg-white/40">
+      <table class="w-full text-xs md:text-sm text-center">
+        <thead class="bg-[var(--ink)] text-[var(--paper)] font-mono">
+          <tr><th class="p-2">SIZE</th><th class="p-2">STEMS</th><th class="p-2">Ø</th><th class="p-2">HEIGHT</th><th class="p-2">PRICE</th></tr>
+        </thead>
+        <tbody id="size-table-body"></tbody>
+      </table>
+    </div>
+    <p class="text-[0.7rem] opacity-50 mb-6">Want full creative control instead? <a href="#compose" onclick="closeProductModal()" class="underline hover:text-[var(--berry)]">Try Compose Your Own →</a></p>
+
+    <input type="hidden" id="modal-price">
+    <input type="hidden" id="modal-size-label">
+    <div class="flex gap-3">
+      <button onclick="closeProductModal()" class="flex-1 btn-outline btn justify-center">Cancel</button>
+      <button onclick="addToCartFromModal()" class="flex-1 btn-primary btn justify-center">Add to Basket</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CART DRAWER ===================== -->
+<div id="cart-drawer" class="cart-drawer">
+  <div class="p-5 border-b-[1.5px] border-[var(--ink)] flex justify-between items-center">
+    <h2 class="font-display text-2xl font-semibold">Your Basket</h2>
+    <button onclick="toggleCart()" class="text-2xl leading-none hover:text-[var(--berry)]">&times;</button>
+  </div>
+  <div id="cart-items" class="cart-items">
+    <p class="text-center mt-10 opacity-50 font-mono text-sm">Your basket is empty.</p>
+  </div>
+  <div class="p-5 border-t-[1.5px] border-[var(--ink)]">
+    <div class="flex justify-between text-lg font-bold mb-1 border-b border-[var(--line)] pb-2 font-mono"><span>SUBTOTAL</span><span id="cart-total">৳ 0</span></div>
+    <p id="cart-note" class="text-[0.68rem] opacity-60 mb-3 hidden">+ custom bouquet(s) — final price confirmed via WhatsApp</p>
+    <form onsubmit="checkoutWhatsApp(event)">
+      <input id="checkout-name" type="text" class="field" placeholder="Full name" required>
+      <input id="checkout-phone" type="tel" class="field" placeholder="Phone number" required>
+      <textarea id="checkout-address" class="field h-16 resize-none" placeholder="Delivery address" required></textarea>
+      <input id="checkout-date" type="date" class="field">
+      <button type="submit" class="btn btn-primary w-full justify-center text-base py-4">Order via WhatsApp →</button>
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"><p id="toast-msg">Added to basket</p></div>
+
+<script>
+/* ============================================================
+   CONFIG — edit these to make the site yours
+   ============================================================ */
+const CONFIG = {
+  shopName: "FULBARI",
+  currency: "৳",
+  whatsappNumber: "8801700000000" // replace with your real WhatsApp business number, country code first, no + or spaces
+};
+
+/* ============================================================
+   DATA — premade products
+   Images are placeholder photos. Replace the `images` paths with
+   files dropped into /images/premade/ once you have real photos.
+   ============================================================ */
+const products = [
+  {
+    id: 1,
+    name: "Midnight Rose Embrace",
+    bn: "মধ্যরাতের গোলাপ",
+    tag: "romance",
+    badge: "BESTSELLER",
+    description: "A deep, romantic clutch of red garden roses laced with eucalyptus — for the moments that need saying out loud.",
+    images: ["https://picsum.photos/seed/fulbari-p1a/600/700","https://picsum.photos/seed/fulbari-p1b/600/700","https://picsum.photos/seed/fulbari-p1c/600/700"],
+    sizes: [
+      { label:"Petite", stems:6, diameter:8, height:10, price:1450 },
+      { label:"Classic", stems:10, diameter:11, height:13, price:2200 },
+      { label:"Grand", stems:16, diameter:14, height:16, price:3200 },
+      { label:"Deluxe", stems:24, diameter:18, height:20, price:4600 }
+    ]
+  },
+  {
+    id: 2,
+    name: "Pastel Hush",
+    bn: "কোমল হাশ",
+    tag: "pastel",
+    badge: "NEW",
+    description: "Blush peonies and soft tulips drifting in clouds of baby's breath. Quiet, dreamy, endlessly giftable.",
+    images: ["https://picsum.photos/seed/fulbari-p2a/600/700","https://picsum.photos/seed/fulbari-p2b/600/700"],
+    sizes: [
+      { label:"Petite", stems:6, diameter:8, height:10, price:1300 },
+      { label:"Classic", stems:10, diameter:11, height:13, price:1950 },
+      { label:"Grand", stems:16, diameter:14, height:16, price:2850 },
+      { label:"Deluxe", stems:24, diameter:18, height:20, price:4100 }
+    ]
+  },
+  {
+    id: 3,
+    name: "Wild Meadow Posy",
+    bn: "বনফুলের মুঠো",
+    tag: "wild",
+    badge: "",
+    description: "Sunflowers and seasonal wildflowers gathered loose and unfussy, like a meadow caught mid-bloom.",
+    images: ["https://picsum.photos/seed/fulbari-p3a/600/700","https://picsum.photos/seed/fulbari-p3b/600/700","https://picsum.photos/seed/fulbari-p3c/600/700"],
+    sizes: [
+      { label:"Petite", stems:6, diameter:8, height:10, price:1100 },
+      { label:"Classic", stems:10, diameter:11, height:13, price:1650 },
+      { label:"Grand", stems:16, diameter:14, height:16, price:2400 },
+      { label:"Deluxe", stems:24, diameter:18, height:20, price:3500 }
+    ]
+  },
+  {
+    id: 4,
+    name: "Quiet Lily Condolence",
+    bn: "শান্ত শালুক",
+    tag: "sympathy",
+    badge: "",
+    description: "White lilies and fern, composed with care — a gentle gesture of comfort and remembrance.",
+    images: ["https://picsum.photos/seed/fulbari-p4a/600/700","https://picsum.photos/seed/fulbari-p4b/600/700"],
+    sizes: [
+      { label:"Petite", stems:6, diameter:8, height:10, price:1500 },
+      { label:"Classic", stems:10, diameter:11, height:13, price:2250 },
+      { label:"Grand", stems:16, diameter:14, height:16, price:3300 },
+      { label:"Deluxe", stems:24, diameter:18, height:20, price:4750 }
+    ]
+  },
+  {
+    id: 5,
+    name: "Golden Hour Tulips",
+    bn: "সোনালী টিউলিপ",
+    tag: "romance",
+    badge: "NEW",
+    description: "Golden tulips bundled bright and cheerful, wrapped for birthdays, congratulations, and good news.",
+    images: ["https://picsum.photos/seed/fulbari-p5a/600/700","https://picsum.photos/seed/fulbari-p5b/600/700"],
+    sizes: [
+      { label:"Petite", stems:6, diameter:8, height:10, price:1250 },
+      { label:"Classic", stems:10, diameter:11, height:13, price:1900 },
+      { label:"Grand", stems:16, diameter:14, height:16, price:2750 },
+      { label:"Deluxe", stems:24, diameter:18, height:20, price:3950 }
+    ]
+  },
+  {
+    id: 6,
+    name: "Orchid Whisper",
+    bn: "অর্কিডের ইশারা",
+    tag: "pastel",
+    badge: "LUXE",
+    description: "Rare orchid stems styled minimal and modern — a luxe gift for the person who notices detail.",
+    images: ["https://picsum.photos/seed/fulbari-p6a/600/700","https://picsum.photos/seed/fulbari-p6b/600/700","https://picsum.photos/seed/fulbari-p6c/600/700"],
+    sizes: [
+      { label:"Petite", stems:6, diameter:8, height:10, price:1900 },
+      { label:"Classic", stems:10, diameter:11, height:13, price:2850 },
+      { label:"Grand", stems:16, diameter:14, height:16, price:4100 },
+      { label:"Deluxe", stems:24, diameter:18, height:20, price:5900 }
+    ]
+  }
+];
+
+/* ============================================================
+   DATA — Compose Your Own builder parts
+   `img` paths are placeholders — point them at files in the
+   matching /images/<category>/ folder once you have real photos.
+   ============================================================ */
+const builderData = {
+  greenery: [
+    { id:"euc", name:"Eucalyptus", img:"https://picsum.photos/seed/fulbari-euc/200/200" },
+    { id:"fern", name:"Sword Fern", img:"https://picsum.photos/seed/fulbari-fern/200/200" },
+    { id:"ruscus", name:"Ruscus", img:"https://picsum.photos/seed/fulbari-ruscus/200/200" },
+    { id:"monstera", name:"Monstera Leaf", img:"https://picsum.photos/seed/fulbari-monstera/200/200" }
+  ],
+  filler: [
+    { id:"babys-breath", name:"Baby's Breath", img:"https://picsum.photos/seed/fulbari-babybreath/200/200" },
+    { id:"waxflower", name:"Waxflower", img:"https://picsum.photos/seed/fulbari-wax/200/200" },
+    { id:"statice", name:"Statice", img:"https://picsum.photos/seed/fulbari-statice/200/200" },
+    { id:"limonium", name:"Limonium", img:"https://picsum.photos/seed/fulbari-limonium/200/200" }
+  ],
+  focal: [
+    { id:"red-rose", name:"Red Rose", img:"https://picsum.photos/seed/fulbari-redrose/200/200" },
+    { id:"white-lily", name:"White Lily", img:"https://picsum.photos/seed/fulbari-whitelily/200/200" },
+    { id:"pink-peony", name:"Pink Peony", img:"https://picsum.photos/seed/fulbari-peony/200/200" },
+    { id:"sunflower", name:"Sunflower", img:"https://picsum.photos/seed/fulbari-sunflower/200/200" },
+    { id:"tulip", name:"Tulip", img:"https://picsum.photos/seed/fulbari-tulip/200/200" },
+    { id:"orchid", name:"Orchid", img:"https://picsum.photos/seed/fulbari-orchid/200/200" }
+  ],
+  wrapping: [
+    { id:"kraft", name:"Kraft Paper", img:"https://picsum.photos/seed/fulbari-kraft/200/200" },
+    { id:"cellophane", name:"Cellophane", img:"https://picsum.photos/seed/fulbari-cello/200/200" },
+    { id:"fabric", name:"Fabric Wrap", img:"https://picsum.photos/seed/fulbari-fabric/200/200" },
+    { id:"box", name:"Gift Box", img:"https://picsum.photos/seed/fulbari-box/200/200" }
+  ],
+  ribbon: [
+    { id:"satin", name:"Satin Ribbon", img:"https://picsum.photos/seed/fulbari-satin/200/200" },
+    { id:"jute", name:"Jute Twine", img:"https://picsum.photos/seed/fulbari-jute/200/200" },
+    { id:"velvet", name:"Velvet Ribbon", img:"https://picsum.photos/seed/fulbari-velvet/200/200" },
+    { id:"raffia", name:"Raffia Bow", img:"https://picsum.photos/seed/fulbari-raffia/200/200" }
+  ],
+  addons: [
+    { id:"card", name:"Greeting Card", img:"https://picsum.photos/seed/fulbari-card/200/200" },
+    { id:"chocolate", name:"Chocolate Box", img:"https://picsum.photos/seed/fulbari-choc/200/200" },
+    { id:"teddy", name:"Teddy Bear", img:"https://picsum.photos/seed/fulbari-teddy/200/200" },
+    { id:"vase", name:"Glass Vase", img:"https://picsum.photos/seed/fulbari-vase/200/200" },
+    { id:"balloon", name:"Balloon", img:"https://picsum.photos/seed/fulbari-balloon/200/200" }
+  ]
+};
+
+const MULTI_GROUPS = ["greenery","filler","focal","addons"];
+const SINGLE_GROUPS = ["wrapping","ribbon"];
+
+let selection = { greenery:new Set(), filler:new Set(), focal:new Map(), wrapping:null, ribbon:null, addons:new Set() };
+
+/* ============================================================
+   CATALOG RENDERING
+   ============================================================ */
+function renderSpecimenCard(p, index){
+  const badgeHTML = p.badge ? `<span class="badge-tag">${p.badge}</span>` : "";
+  const minPrice = Math.min(...p.sizes.map(s=>s.price));
+  return `
+  <div class="specimen-card group cursor-pointer" onclick="openProductModal(${p.id})">
+    <div class="specimen-img-wrap">
+      <img src="${p.images[0]}" alt="${p.name}">
+      <div class="washi" style="top:-4px; left:18px; background:var(--gold); transform:rotate(-8deg);"></div>
+      <div class="index-tag">No. ${String(p.id).padStart(3,'0')}</div>
+      ${badgeHTML}
+    </div>
+    <div class="p-3 md:p-4">
+      <h3 class="font-display text-base md:text-xl font-semibold leading-tight">${p.name}</h3>
+      <p class="font-bn text-xs md:text-sm opacity-60 mb-2">${p.bn}</p>
+      <div class="flex justify-between items-center font-mono">
+        <span class="text-xs md:text-sm font-bold">FROM ${CONFIG.currency}${minPrice.toLocaleString()}</span>
+        <span class="text-[10px] md:text-xs underline">VIEW +</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCatalog(filter="all"){
+  const grid = document.getElementById("product-grid");
+  const filtered = filter === "all" ? products : products.filter(p=>p.tag===filter);
+  grid.innerHTML = filtered.length ? filtered.map(p=>renderSpecimenCard(p)).join("") : `<div class="col-span-full text-center py-16 opacity-50 font-mono text-sm">No arrangements in this collection yet.</div>`;
+}
+renderCatalog();
+
+function filterCatalog(tag, btn){
+  document.querySelectorAll("#filter-row .filter-pill").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  renderCatalog(tag);
+}
+
+function goToCollection(tag){
+  const btn = Array.from(document.querySelectorAll("#filter-row .filter-pill")).find(b=>b.textContent.trim().toLowerCase()===tag);
+  filterCatalog(tag, btn);
+  document.getElementById("catalog").scrollIntoView({behavior:"smooth"});
+}
+
+/* ============================================================
+   PRODUCT MODAL + CAROUSEL + SIZE TABLE
+   ============================================================ */
+const prodModal = document.getElementById("product-modal");
+let activeProduct = null;
+let carouselImages = [];
+let carouselIndex = 0;
+let selectedSize = null;
+
+function openProductModal(id){
+  activeProduct = products.find(p=>p.id===id);
+  if(!activeProduct) return;
+  document.getElementById("modal-title").innerText = activeProduct.name;
+  document.getElementById("modal-desc").innerText = activeProduct.description;
+  carouselImages = activeProduct.images;
+  carouselIndex = 0;
+  updateCarousel();
+  renderSizeTable();
+  selectSize(1); // default to Classic
+  prodModal.classList.add("open");
+}
+function closeProductModal(){ prodModal.classList.remove("open"); }
+
+function updateCarousel(){
+  const img = document.getElementById("modal-carousel-img");
+  const prev = document.getElementById("carousel-prev");
+  const next = document.getElementById("carousel-next");
+  const dots = document.getElementById("carousel-dots");
+  img.src = carouselImages[carouselIndex];
+  if(carouselImages.length>1){
+    prev.style.display="block"; next.style.display="block";
+    dots.innerHTML = carouselImages.map((_,i)=>`<div class="w-2 h-2 rounded-full border border-[var(--ink)] ${i===carouselIndex?'bg-[var(--berry)]':'bg-white'}"></div>`).join("");
+  } else { prev.style.display="none"; next.style.display="none"; dots.innerHTML=""; }
+}
+function prevImage(e){ e.preventDefault(); carouselIndex=(carouselIndex-1+carouselImages.length)%carouselImages.length; updateCarousel(); }
+function nextImage(e){ e.preventDefault(); carouselIndex=(carouselIndex+1)%carouselImages.length; updateCarousel(); }
+
+function renderSizeTable(){
+  const body = document.getElementById("size-table-body");
+  body.innerHTML = activeProduct.sizes.map((s,i)=>`
+    <tr class="size-row border-b border-[var(--line)]" onclick="selectSize(${i})">
+      <td class="p-2 font-bold">${s.label}</td>
+      <td class="p-2">${s.stems}</td>
+      <td class="p-2">${s.diameter}"</td>
+      <td class="p-2">${s.height}"</td>
+      <td class="p-2 font-mono">${CONFIG.currency}${s.price.toLocaleString()}</td>
+    </tr>`).join("");
+}
+function selectSize(index){
+  selectedSize = activeProduct.sizes[index];
+  const rows = document.querySelectorAll("#size-table-body tr");
+  rows.forEach(r=>r.classList.remove("selected"));
+  if(rows[index]) rows[index].classList.add("selected");
+  document.getElementById("modal-price-display").innerText = `${CONFIG.currency}${selectedSize.price.toLocaleString()}`;
+  document.getElementById("modal-price").value = selectedSize.price;
+  document.getElementById("modal-size-label").value = selectedSize.label;
+}
+function addToCartFromModal(){
+  cart.push({ type:"premade", name:activeProduct.name, detail:`${selectedSize.label} (${selectedSize.stems} stems)`, price:selectedSize.price });
+  closeProductModal();
+  updateCartUI();
+  showToast("Added to basket");
+  toggleCart();
+}
+
+/* ============================================================
+   COMPOSE YOUR OWN — chip rendering + selection state
+   ============================================================ */
+function renderChipGroup(groupKey){
+  const container = document.getElementById(`group-${groupKey}`);
+  const items = builderData[groupKey];
+  container.innerHTML = items.map(item=>{
+    const isSelected = MULTI_GROUPS.includes(groupKey)
+      ? (groupKey==="focal" ? selection.focal.has(item.id) : selection[groupKey].has(item.id))
+      : selection[groupKey] === item.id;
+    const qtyHTML = (groupKey==="focal" && isSelected) ? `
+      <div class="qty-stepper" onclick="event.stopPropagation()">
+        <button class="qty-btn" onclick="changeFocalQty('${item.id}', -1)">−</button>
+        <span class="font-mono text-xs font-bold">${selection.focal.get(item.id)} stems</span>
+        <button class="qty-btn" onclick="changeFocalQty('${item.id}', 1)">+</button>
+      </div>` : "";
+    return `
+      <div class="chip ${isSelected?'selected':''}" role="button" tabindex="0"
+           onclick="toggleChip('${groupKey}','${item.id}')"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip('${groupKey}','${item.id}');}">
+        <span class="chip-check">✓</span>
+        <img src="${item.img}" alt="${item.name}">
+        <span class="chip-label block">${item.name}</span>
+        ${qtyHTML}
+      </div>`;
+  }).join("");
+}
+
+function toggleChip(groupKey, id){
+  if(MULTI_GROUPS.includes(groupKey)){
+    if(groupKey==="focal"){
+      if(selection.focal.has(id)) selection.focal.delete(id);
+      else selection.focal.set(id, 3); // default stem count
+    } else {
+      const set = selection[groupKey];
+      set.has(id) ? set.delete(id) : set.add(id);
+    }
+  } else {
+    selection[groupKey] = selection[groupKey] === id ? null : id;
+  }
+  renderChipGroup(groupKey);
+  updateTicket();
+}
+
+function changeFocalQty(id, delta){
+  const current = selection.focal.get(id) || 3;
+  const next = Math.max(1, current + delta);
+  selection.focal.set(id, next);
+  renderChipGroup("focal");
+  updateTicket();
+}
+
+Object.keys(builderData).forEach(renderChipGroup);
+
+function nameFromId(groupKey, id){
+  const found = builderData[groupKey].find(i=>i.id===id);
+  return found ? found.name : id;
+}
+
+function updateTicket(){
+  const lines = [];
+  if(selection.greenery.size) lines.push(["Greenery", Array.from(selection.greenery).map(id=>nameFromId("greenery",id)).join(", ")]);
+  if(selection.filler.size) lines.push(["Filler", Array.from(selection.filler).map(id=>nameFromId("filler",id)).join(", ")]);
+  if(selection.focal.size) lines.push(["Focal", Array.from(selection.focal.entries()).map(([id,qty])=>`${nameFromId("focal",id)} x${qty}`).join(", ")]);
+  if(selection.wrapping) lines.push(["Wrap", nameFromId("wrapping", selection.wrapping)]);
+  if(selection.ribbon) lines.push(["Ribbon", nameFromId("ribbon", selection.ribbon)]);
+  if(selection.addons.size) lines.push(["Extras", Array.from(selection.addons).map(id=>nameFromId("addons",id)).join(", ")]);
+
+  const ticketEl = document.getElementById("ticket-lines");
+  if(!lines.length){
+    ticketEl.innerHTML = `<p class="ticket-empty">Nothing selected yet — start with greenery or a focal bloom.</p>`;
+  } else {
+    ticketEl.innerHTML = lines.map(([label,val])=>`<div class="ticket-line"><span class="opacity-60">${label}</span><span class="text-right">${val}</span></div>`).join("");
+  }
+}
+updateTicket();
+
+function buildCustomDetailText(){
+  const parts = [];
+  if(selection.greenery.size) parts.push(`Greenery: ${Array.from(selection.greenery).map(id=>nameFromId("greenery",id)).join(", ")}`);
+  if(selection.filler.size) parts.push(`Filler: ${Array.from(selection.filler).map(id=>nameFromId("filler",id)).join(", ")}`);
+  if(selection.focal.size) parts.push(`Focal: ${Array.from(selection.focal.entries()).map(([id,qty])=>`${nameFromId("focal",id)} x${qty}`).join(", ")}`);
+  if(selection.wrapping) parts.push(`Wrap: ${nameFromId("wrapping", selection.wrapping)}`);
+  if(selection.ribbon) parts.push(`Ribbon: ${nameFromId("ribbon", selection.ribbon)}`);
+  if(selection.addons.size) parts.push(`Extras: ${Array.from(selection.addons).map(id=>nameFromId("addons",id)).join(", ")}`);
+  return parts.join(" | ");
+}
+
+function addCustomToCart(){
+  const hasContent = selection.greenery.size || selection.filler.size || selection.focal.size;
+  if(!hasContent){ showToast("Pick at least one flower or greenery", true); return; }
+  cart.push({ type:"custom", name:"Custom Bouquet", detail:buildCustomDetailText(), price:null });
+  // reset
+  selection = { greenery:new Set(), filler:new Set(), focal:new Map(), wrapping:null, ribbon:null, addons:new Set() };
+  Object.keys(builderData).forEach(renderChipGroup);
+  updateTicket();
+  updateCartUI();
+  showToast("Custom bouquet added — we'll confirm pricing on WhatsApp");
+  toggleCart();
+}
+
+/* ============================================================
+   CART
+   ============================================================ */
+let cart = [];
+const cartDrawer = document.getElementById("cart-drawer");
+
+function updateCartUI(){
+  const countLabel = `BASKET (${cart.length})`;
+  document.getElementById("cart-btn-top").innerText = countLabel;
+
+  const container = document.getElementById("cart-items");
+  const totalEl = document.getElementById("cart-total");
+  const noteEl = document.getElementById("cart-note");
+
+  if(!cart.length){
+    container.innerHTML = `<p class="text-center mt-10 opacity-50 font-mono text-sm">Your basket is empty.</p>`;
+    totalEl.innerText = `${CONFIG.currency}0`;
+    noteEl.classList.add("hidden");
+    return;
+  }
+
+  let total = 0;
+  let hasCustom = false;
+  container.innerHTML = cart.map((item,i)=>{
+    if(item.price === null) hasCustom = true;
+    else total += item.price;
+    const priceLabel = item.price === null ? `<span class="text-[var(--gold)]">Quote Pending</span>` : `${CONFIG.currency}${item.price.toLocaleString()}`;
+    return `
+      <div class="flex justify-between items-start border-b border-[var(--line)] pb-3 mb-3">
+        <div class="pr-2">
+          <p class="font-semibold text-sm">${item.name}</p>
+          <p class="text-[0.7rem] opacity-60 font-mono mt-0.5">${item.detail}</p>
+        </div>
+        <div class="text-right flex-shrink-0">
+          <p class="font-mono text-sm font-bold">${priceLabel}</p>
+          <button onclick="removeFromCart(${i})" class="text-[0.65rem] text-[var(--berry)] font-bold hover:underline mt-1">REMOVE</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  totalEl.innerText = `${CONFIG.currency}${total.toLocaleString()}`;
+  noteEl.classList.toggle("hidden", !hasCustom);
+}
+
+function removeFromCart(i){ cart.splice(i,1); updateCartUI(); }
+function toggleCart(){ cartDrawer.classList.toggle("open"); }
+
+function checkoutWhatsApp(e){
+  e.preventDefault();
+  if(!cart.length){ showToast("Your basket is empty", true); return; }
+  const name = document.getElementById("checkout-name").value;
+  const phone = document.getElementById("checkout-phone").value;
+  const address = document.getElementById("checkout-address").value;
+  const date = document.getElementById("checkout-date").value;
+
+  let itemLines = "";
+  let total = 0;
+  cart.forEach(item=>{
+    const priceText = item.price===null ? "Quote pending" : `${CONFIG.currency}${item.price}`;
+    itemLines += `• ${item.name} — ${item.detail} (${priceText})%0A`;
+    if(item.price!==null) total += item.price;
+  });
+
+  const message = `*${CONFIG.shopName} ORDER REQUEST*%0A---------------------------%0A*CUSTOMER*%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}%0A${date ? "Preferred date: "+date+"%0A" : ""}---------------------------%0A*ITEMS*%0A${itemLines}---------------------------%0A*Subtotal (excl. custom): ${CONFIG.currency}${total}*%0A_Please confirm availability and final pricing for any custom bouquets._`;
+
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const baseUrl = isMobile ? "https://api.whatsapp.com/send" : "https://web.whatsapp.com/send";
+  window.open(`${baseUrl}?phone=${CONFIG.whatsappNumber}&text=${message}`, "_blank");
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+const toastEl = document.getElementById("toast");
+const toastMsgEl = document.getElementById("toast-msg");
+function showToast(msg, isError=false){
+  toastMsgEl.innerText = msg;
+  toastEl.style.borderColor = isError ? "#8E3B49" : "#B79456";
+  toastEl.classList.add("show");
+  setTimeout(()=>toastEl.classList.remove("show"), 2400);
+}
+
+/* ============================================================
+   MISC — mobile menu, close modal on backdrop click, parallax, reveal
+   ============================================================ */
+function toggleMobileMenu(){ document.getElementById("mobile-menu").classList.toggle("open"); }
+
+document.querySelectorAll(".modal-overlay").forEach(overlay=>{
+  overlay.addEventListener("click", e=>{ if(e.target===overlay) overlay.classList.remove("open"); });
+});
+
+const parallaxEls = document.querySelectorAll(".parallax");
+let ticking = false;
+function updateParallax(){
+  const scrolled = window.scrollY;
+  parallaxEls.forEach(el=>{
+    const speed = parseFloat(el.getAttribute("data-speed"));
+    el.style.transform = `translate3d(0, ${scrolled*speed}px, 0)`;
+  });
+  ticking = false;
+}
+window.addEventListener("scroll", ()=>{ if(!ticking){ requestAnimationFrame(updateParallax); ticking = true; } });
+
+const revealEls = document.querySelectorAll(".reveal");
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{ if(entry.isIntersecting){ entry.target.classList.add("in-view"); io.unobserve(entry.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
